@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Rando TV - تسجيل الدخول</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="login.css">
+    <style>
+        /* تنسيق إضافي لزر الموسيقى (نفس تصميم index) */
+        .music-switch-wrapper {
+            display: inline-block;
+            margin-left: 12px;
+        }
+        .music-switch {
+            display: inline-block;
+            height: 32px;
+            position: relative;
+            width: 60px;
+        }
+        .music-switch input {
+            display: none;
+        }
+        .music-switch .slider {
+            background-color: rgba(0,0,0,0.4);
+            bottom: 0;
+            cursor: pointer;
+            left: 0;
+            position: absolute;
+            right: 0;
+            top: 0;
+            transition: .3s;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 6px;
+            border-radius: 34px;
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        .music-switch .slider:before {
+            background-color: white;
+            bottom: 3px;
+            content: "";
+            height: 24px;
+            left: 4px;
+            position: absolute;
+            transition: .3s;
+            width: 24px;
+            z-index: 2;
+            border-radius: 50%;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+        }
+        .music-switch input:checked + .slider {
+            background: linear-gradient(135deg, #6f9e7c 0%, #4a7c5c 100%);
+            border-color: rgba(255,255,255,0.5);
+        }
+        .music-switch input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+        .icon-sound-on, .icon-sound-off {
+            z-index: 1;
+            font-size: 11px;
+            font-weight: bold;
+            color: white;
+            text-shadow: 0 1px 1px rgba(0,0,0,0.4);
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- إضافة عنصر الصوت نفسه -->
+    <audio loop id="bgMusic">
+        <source src="https://f.top4top.io/m_3738dbl3o0.mp3" type="audio/mpeg">
+    </audio>
+
+    <div class="container">
+        <div class="brand-section">
+            <div class="brand-logo">
+                <svg width="70" height="70" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="filter: drop-shadow(0px 4px 8px rgba(0,0,0,0.3));">
+                    <rect x="2" y="5" width="20" height="14" rx="3" ry="3"></rect>
+                    <polygon points="10 9 15 12 10 15 10 9" fill="#ffffff"></polygon>
+                </svg>
+            </div>
+            <h1>Rando TV</h1>
+            <p>تواصل عشوائي | Random Chat</p>
+        </div>
+
+        <div class="form-section">
+            <div class="switches-group">
+                <!-- إضافة زر الموسيقى بنفس التصميم -->
+                <div class="music-switch-wrapper">
+                    <label class="music-switch">
+                        <input type="checkbox" id="musicToggleCheckbox">
+                        <div class="slider">
+                            <span class="icon-sound-off">🔇</span>
+                            <span class="icon-sound-on">🔊</span>
+                        </div>
+                    </label>
+                </div>
+
+                <div class="theme-switch-wrapper">
+                    <label class="theme-switch">
+                        <input type="checkbox" id="themeCheckbox">
+                        <span class="slider round">
+                            <i class="fas fa-sun icon-sun"></i>
+                            <i class="fas fa-moon icon-moon"></i>
+                        </span>
+                    </label>
+                </div>
+                <div class="lang-switch-wrapper">
+                    <label class="lang-switch">
+                        <input type="checkbox" id="langCheckbox">
+                        <span class="slider round">
+                            <span class="lang-ar">AR</span>
+                            <span class="lang-en">EN</span>
+                        </span>
+                    </label>
+                </div>
+            </div>
+
+            <form id="login-form" class="auth-form form-active">
+                <h2 id="loginTitle">تسجيل الدخول</h2>
+                <div id="login-error-message" class="error-msg"></div>
+                <div class="input-group">
+                    <i class="fas fa-envelope input-icon"></i>
+                    <input type="email" id="login-email" placeholder="البريد الإلكتروني" required>
+                </div>
+                <div class="input-group">
+                    <i class="fas fa-lock input-icon"></i>
+                    <input type="password" id="login-password" placeholder="كلمة المرور" required>
+                </div>
+                <button type="submit" class="btn-primary" id="loginBtn">دخول</button>
+                <p class="switch-p"><a href="#" id="show-register">إنشاء حساب جديد</a></p>
+            </form>
+
+            <form id="register-form" class="auth-form form-hidden">
+                <h2 id="registerTitle">إنشاء حساب جديد</h2>
+                <div id="error-message" class="error-msg"></div>
+                <div class="input-group">
+                    <i class="fas fa-user input-icon"></i>
+                    <input type="text" id="reg-name" placeholder="الاسم الكامل" required>
+                </div>
+                <div class="input-group">
+                    <i class="fas fa-calendar-alt input-icon"></i>
+                    <input type="number" id="reg-age" placeholder="العمر (أقصى 60)" min="1" max="60" required>
+                </div>
+                <div class="input-group">
+                    <i class="fas fa-globe input-icon"></i>
+                    <input type="text" id="reg-country" list="countries-list" placeholder="الدولة" autocomplete="off" required>
+                    <datalist id="countries-list"></datalist>
+                </div>
+                <div class="input-group">
+                    <i class="fas fa-envelope input-icon"></i>
+                    <input type="email" id="reg-email" placeholder="البريد الإلكتروني" required>
+                </div>
+                <div class="input-group">
+                    <i class="fas fa-lock input-icon"></i>
+                    <input type="password" id="reg-password" placeholder="كلمة المرور (8 أحرف على الأقل)" minlength="8" required>
+                </div>
+                <div class="input-group">
+                    <i class="fas fa-check-circle input-icon"></i>
+                    <input type="password" id="reg-confirm-password" placeholder="تأكيد كلمة المرور" required>
+                </div>
+                <button type="submit" class="btn-primary" id="registerBtn">متابعة التسجيل</button>
+                <p class="switch-p"><a href="#" id="show-login">تسجيل الدخول هنا</a></p>
+            </form>
+
+            <form id="verify-form" class="auth-form form-hidden">
+                <h2 id="verifyTitle">تفعيل الحساب</h2>
+                <div id="verify-error-message" class="error-msg"></div>
+                <p id="verifyInstruction">أدخل رمز التحقق المرسل إلى بريدك الإلكتروني</p>
+                <div class="input-group">
+                    <i class="fas fa-key input-icon"></i>
+                    <input type="text" id="verify-code" placeholder="6 أرقام" maxlength="6" required>
+                </div>
+                <button type="submit" class="btn-primary" id="verifyBtn">تحقق</button>
+                <p class="switch-p"><a href="#" id="back-to-register">تعديل البيانات</a></p>
+            </form>
+        </div>
+    </div>
+
+    <div id="logoutDialog" class="dialog hidden">
+        <div class="dialog-content">
+            <p id="logoutConfirmMsg">هل أنت متأكد من تسجيل الخروج؟</p>
+            <div class="dialog-buttons">
+                <button id="confirmLogout" class="dialog-btn confirm">نعم</button>
+                <button id="cancelLogout" class="dialog-btn cancel">لا</button>
+            </div>
+        </div>
+    </div>
+    <div id="suspendedDialog" class="dialog hidden">
+        <div class="dialog-content">
+            <p id="suspendedMsg">تم تعليق حسابك. يرجى التواصل مع الدعم.</p>
+            <div class="dialog-buttons">
+                <button id="suspendedOkBtn" class="dialog-btn confirm">حسناً</button>
+            </div>
+        </div>
+    </div>
+    <div id="activationSuccessDialog" class="dialog hidden">
+        <div class="dialog-content">
+            <i class="fas fa-check-circle" style="font-size: 48px; color: #4caf50; margin-bottom: 20px;"></i>
+            <p id="activationSuccessMsg">تم تفعيل حسابك بنجاح! 🎉</p>
+            <div class="dialog-buttons">
+                <button id="activationSuccessOkBtn" class="dialog-btn confirm">حسناً</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="login.js"></script>
+
+    <script>
+        // ========== إدارة الموسيقى المستمرة ==========
+        const musicCheckbox = document.getElementById('musicToggleCheckbox');
+        const bgMusic = document.getElementById('bgMusic');
+        let hasInteracted = false;
+
+        function saveMusicState() {
+            const isPlaying = musicCheckbox.checked;
+            localStorage.setItem('musicPlaying', isPlaying);
+            if (isPlaying) {
+                localStorage.setItem('musicTime', bgMusic.currentTime);
+            } else {
+                localStorage.removeItem('musicTime');
+            }
+        }
+
+        // استعادة الحالة من localStorage (إذا كانت مشتغلة في الصفحة السابقة)
+        function restoreMusicState() {
+            const wasPlaying = localStorage.getItem('musicPlaying') === 'true';
+            const savedTime = parseFloat(localStorage.getItem('musicTime'));
+            if (wasPlaying && !isNaN(savedTime)) {
+                bgMusic.currentTime = savedTime;
+                bgMusic.play().then(() => {
+                    musicCheckbox.checked = true;
+                    hasInteracted = true;
+                }).catch(() => {
+                    // لو منع المتصفح التشغيل التلقائي، ننتظر تفاعل المستخدم
+                    console.log("التشغيل التلقائي محظور، سيبدأ عند أول تفاعل.");
+                    musicCheckbox.checked = false;
+                });
+            }
+        }
+
+        musicCheckbox.addEventListener('change', function() {
+            hasInteracted = true;
+            if (this.checked) {
+                bgMusic.play();
+            } else {
+                bgMusic.pause();
+            }
+            saveMusicState();
+        });
+
+        bgMusic.addEventListener('play', () => {
+            if (!musicCheckbox.checked) musicCheckbox.checked = true;
+            saveMusicState();
+        });
+        bgMusic.addEventListener('pause', () => {
+            if (musicCheckbox.checked) musicCheckbox.checked = false;
+            saveMusicState();
+        });
+        bgMusic.addEventListener('timeupdate', () => {
+            if (musicCheckbox.checked) {
+                localStorage.setItem('musicTime', bgMusic.currentTime);
+            }
+        });
+
+        // أول نقرة في أي مكان – لتشغيل الموسيقى إذا لم تبدأ
+        document.body.addEventListener('click', function(e) {
+            if (!hasInteracted && localStorage.getItem('musicPlaying') === 'true') {
+                bgMusic.play().then(() => {
+                    musicCheckbox.checked = true;
+                    hasInteracted = true;
+                    saveMusicState();
+                }).catch(() => {});
+            }
+        }, { once: true });
+
+        window.addEventListener('beforeunload', () => {
+            saveMusicState();
+        });
+
+        restoreMusicState();
+    </script>
+</body>
+</html>

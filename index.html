@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Rando TV</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="video-background">
+        <video autoplay loop muted playsinline id="bgVideo" preload="auto">
+            <source src="https://a.top4top.io/m_3738jfzd90.mp4" type="video/mp4">
+        </video>
+        <div class="overlay"></div>
+    </div>
+
+    <audio loop id="bgMusic">
+        <source src="https://f.top4top.io/m_3738dbl3o0.mp3" type="audio/mpeg">
+    </audio>
+
+    <div class="switches-group">
+        
+        <div class="theme-switch-wrapper">
+            <label class="theme-switch">
+                <input type="checkbox" id="musicToggleCheckbox">
+                <div class="slider">
+                    <span class="icon-sun">🔇</span>
+                    <span class="icon-moon">🔊</span>
+                </div>
+            </label>
+        </div>
+
+        <div class="lang-switch-wrapper">
+            <label class="lang-switch">
+                <input type="checkbox" id="langCheckbox">
+                <div class="slider">
+                    <span class="lang-en">EN</span>
+                    <span class="lang-ar">AR</span>
+                </div>
+            </label>
+        </div>
+
+    </div>
+
+    <div class="button-bottom">
+        <a href="login.html" id="loginBtn" class="btn-login">التسجيل عن طريق البريد</a>
+    </div>
+
+    <script src="script.js"></script>
+
+    <script>
+        // ========== إدارة الموسيقى وحفظ الحالة ==========
+        const musicCheckbox = document.getElementById('musicToggleCheckbox');
+        const bgMusic = document.getElementById('bgMusic');
+        let hasInteracted = false;
+
+        // دالة لتحديث localStorage بحالة الموسيقى
+        function saveMusicState() {
+            const isPlaying = musicCheckbox.checked;
+            localStorage.setItem('musicPlaying', isPlaying);
+            if (isPlaying) {
+                localStorage.setItem('musicTime', bgMusic.currentTime);
+            } else {
+                localStorage.removeItem('musicTime');
+            }
+        }
+
+        // استعادة الحالة من localStorage عند تحميل الصفحة (إذا عدنا من login)
+        function restoreMusicState() {
+            const wasPlaying = localStorage.getItem('musicPlaying') === 'true';
+            const savedTime = parseFloat(localStorage.getItem('musicTime'));
+            if (wasPlaying && !isNaN(savedTime)) {
+                bgMusic.currentTime = savedTime;
+                // نحاول التشغيل (لكن قد يمنع المتصفح)
+                bgMusic.play().then(() => {
+                    musicCheckbox.checked = true;
+                    hasInteracted = true;
+                }).catch(() => {
+                    // إذا منع التشغيل التلقائي، نظهر رسالة لكن لا نغير الحالة
+                    console.log("التشغيل التلقائي محظور، سيبدأ عند أول تفاعل.");
+                    musicCheckbox.checked = false; // نعكس الحالة
+                });
+            }
+        }
+
+        // عند تغيير حالة المفتاح (يدوي)
+        musicCheckbox.addEventListener('change', function() {
+            hasInteracted = true;
+            if (this.checked) {
+                bgMusic.play();
+            } else {
+                bgMusic.pause();
+            }
+            saveMusicState();
+        });
+
+        // عند بدء تشغيل الموسيقى أو إيقافها (بسبب المتصفح مثلاً)
+        bgMusic.addEventListener('play', () => {
+            if (!musicCheckbox.checked) musicCheckbox.checked = true;
+            saveMusicState();
+        });
+        bgMusic.addEventListener('pause', () => {
+            if (musicCheckbox.checked) musicCheckbox.checked = false;
+            saveMusicState();
+        });
+        bgMusic.addEventListener('timeupdate', () => {
+            if (musicCheckbox.checked) {
+                localStorage.setItem('musicTime', bgMusic.currentTime);
+            }
+        });
+
+        // عند أول تفاعل (نقرة في أي مكان) لتشغيل الموسيقى (لتفعيل سياسة المتصفحات)
+        document.body.addEventListener('click', function(e) {
+            if (!hasInteracted && e.target.tagName !== 'INPUT' && !e.target.classList.contains('slider')) {
+                bgMusic.play().then(() => {
+                    musicCheckbox.checked = true;
+                    hasInteracted = true;
+                    saveMusicState();
+                }).catch(err => console.log("المتصفح يمنع التشغيل التلقائي"));
+            }
+        }, { once: true });
+
+        // حفظ الحالة قبل مغادرة الصفحة (عند الضغط على الرابط)
+        window.addEventListener('beforeunload', () => {
+            saveMusicState();
+        });
+
+        // استعادة الحالة بعد تحميل الصفحة (إذا عدنا من login)
+        restoreMusicState();
+    </script>
+</body>
+</html>
